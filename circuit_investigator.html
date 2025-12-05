@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystery Circuit Investigator (AP Physics 2)</title>
+    <!-- Load Tailwind CSS -->
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+    <!-- Use Inter font -->
+    <style>
+        @import url('[https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap)');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            width: 95%;
+            margin: 20px auto;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+        .btn-primary {
+            transition: all 0.15s ease-in-out;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+        }
+        /* Custom styling for input focus */
+        .input-text:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+        .result-box {
+            min-height: 40px;
+        }
+        .loading-animation {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="container">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">AP Physics 2: Mystery Circuit Investigator</h1>
+        
+        <!-- Disclaimer for local use -->
+        <div class="mb-4 p-3 bg-red-100 rounded-lg text-sm text-red-800 font-medium">
+            ⚠️ **Important:** This file is for single-user practice. Teacher tracking (progress list) is **disabled** because the file is running locally and cannot connect to the shared database.
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- 1. Circuit Information Card -->
+            <div class="lg:col-span-1 card">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-6 w-6 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Circuit Setup
+                </h2>
+                <div class="space-y-4">
+                    <p class="text-sm text-gray-600">The circuit uses a battery with a known voltage and three unknown resistors, $R_1$, $R_2$, and $R_3$. The configuration (series, parallel, or combination) is hidden, and the resistor values are unknown, but range between $10\ \Omega$ and $100\ \Omega$.</p>
+
+                    <div class="bg-indigo-50 p-3 rounded-lg">
+                        <p class="font-medium text-lg text-indigo-700">Source Voltage ($V_{source}$):</p>
+                        <p id="VsourceDisplay" class="text-2xl font-bold text-indigo-800">-- V</p>
+                    </div>
+
+                    <button id="measureCurrentBtn" class="w-full bg-blue-500 text-white p-3 rounded-lg font-semibold btn-primary">
+                        Measure Total Current ($I_{total}$)
+                    </button>
+                    
+                    <div class="bg-gray-100 p-3 rounded-lg result-box">
+                        <p class="font-medium text-lg text-gray-700">Measured Total Current ($I_{total}$):</p>
+                        <p id="ItotalDisplay" class="text-2xl font-bold text-gray-800">-- A</p>
+                    </div>
+
+                    <button id="resetCircuitBtn" class="w-full bg-red-500 text-white p-2 rounded-lg font-semibold btn-primary">
+                        New Mystery Circuit
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Student Input Card -->
+            <div class="lg:col-span-2 card">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-6 w-6 mr-2 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-9 0V3h4v2m-4 0h4m3 0V3h4v2" />
+                    </svg>
+                    Hypothesis & Submission
+                </h2>
+                
+                <p class="mb-4 text-gray-600">Based on your measurements, determine the type of circuit and the values of $R_1$, $R_2$, and $R_3$.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label for="circuitType" class="block text-sm font-medium text-gray-700 mb-1">Circuit Configuration:</label>
+                        <select id="circuitType" class="input-text w-full p-2 border border-gray-300 rounded-lg">
+                            <option value="">Select Configuration</option>
+                            <option value="series">Series</option>
+                            <option value="parallel">Parallel</option>
+                            <option value="combination-1">Combination ($R_1$ in series with $R_2$ || $R_3$)</option>
+                            <option value="combination-2">Combination ($R_1$ || $R_2$ in series with $R_3$)</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Combination-1: $R_1$ in series with $R_2$ and $R_3$ in parallel. Combination-2: $R_1$ and $R_2$ in parallel, in series with $R_3$.</p>
+                    </div>
+                    <div>
+                        <label for="R1Guess" class="block text-sm font-medium text-gray-700 mb-1">$R_1$ Guess ($\Omega$):</label>
+                        <input type="number" id="R1Guess" class="input-text w-full p-2 border border-gray-300 rounded-lg" placeholder="e.g. 50">
+                    </div>
+                    <div>
+                        <label for="R2Guess" class="block text-sm font-medium text-gray-700 mb-1">$R_2$ Guess ($\Omega$):</label>
+                        <input type="number" id="R2Guess" class="input-text w-full p-2 border border-gray-300 rounded-lg" placeholder="e.g. 50">
+                    </div>
+                    <div>
+                        <label for="R3Guess" class="block text-sm font-medium text-gray-700 mb-1">$R_3$ Guess ($\Omega$):</label>
+                        <input type="number" id="R3Guess" class="input-text w-full p-2 border border-gray-300 rounded-lg" placeholder="e.g. 50">
+                    </div>
+                </div>
+
+                <button id="submitBtn" class="w-full bg-green-500 text-white p-3 rounded-lg font-semibold btn-primary mb-6">
+                    Check Hypothesis
+                </button>
+
+                <!-- Feedback Area -->
+                <div id="feedbackArea" class="p-4 rounded-lg text-lg font-semibold result-box border border-transparent">
+                    <!-- Feedback will appear here -->
+                </div>
+
+                <!-- Solution Area (Hidden initially) -->
+                <div id="solutionArea" class="mt-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 rounded-lg hidden">
+                    <h3 class="text-xl font-bold text-yellow-800 mb-2">The Solution</h3>
+                    <p id="solutionText" class="text-gray-700"></p>
+                    <p class="mt-2 text-sm text-gray-600">Note: Due to measurement and rounding, your calculated $R_{eq}$ only needed to be within 1% of the actual value.</p>
+                </div>
+            </div>
+
+            <!-- 4. AI Tutor Card -->
+            <div class="lg:col-span-3 card">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-6 w-6 mr-2 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.405 9.498 5 8 5c-4 0-4 4-4 8s4 8 8 8 8-4 8-8-4-8-8-8z" />
+                    </svg>
+                    Physics Tutor Helper
+                </h2>
+                
+                <button id="tutorHintBtn" class="w-full bg-teal-500 text-white p-3 rounded-lg font-semibold btn-primary mb-4 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                    ✨ Ask the Tutor for a Hint
+                </button>
+
+                <div id="tutorOutput" class="p-4 bg-teal-50 border-teal-300 rounded-lg text-gray-700 result-box">
+                    <p class="text-sm italic text-teal-800">The tutor is ready. Measure the current first to activate the hint button!</p>
+                </div>
+            </div>
+
+            <!-- 3. Progress Tracking Card Placeholder -->
+            <div class="lg:col-span-3 card bg-gray-100 border-2 border-dashed border-gray-300">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4 flex items-center">
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="h-6 w-6 mr-2 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.143M15 15v2m0 0v2m0-2h2m-2 0h-2" />
+                    </svg>
+                    Student Completion Progress (Offline/Local Mode)
+                </h2>
+                <div class="p-3 text-sm text-gray-600">
+                    <p class="font-bold">Tracking is currently disabled.</p>
+                    <p>To enable the teacher progress viewer, this application must be hosted online in a connected environment. When you use this file locally, your completions are not recorded.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Gemini API Configuration ---
+        // NOTE: The API key is left blank. You MUST configure this on the platform where the file is run.
+        const API_URL = "[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=)";
+        const apiKey = ""; 
+        
+        // --- Global State Variables ---
+        let V_source = 0;
+        let R_actual = { R1: 0, R2: 0, R3: 0 };
+        let circuitType = '';
+        let R_eq_actual = 0;
+        let I_total_actual = 0;
+        let isMeasured = false;
+        
+        // --- DOM Elements ---
+        const tutorHintBtn = document.getElementById('tutorHintBtn');
+        const measureCurrentBtn = document.getElementById('measureCurrentBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resetCircuitBtn = document.getElementById('resetCircuitBtn');
+
+        // --- Utility Functions for Resistance Calculation ---
+
+        function calculateEquivalentResistance(R1, R2, R3, type) {
+            let Req;
+            R1 = parseFloat(R1);
+            R2 = parseFloat(R2);
+            R3 = parseFloat(R3);
+
+            switch (type) {
+                case 'series':
+                    Req = R1 + R2 + R3;
+                    break;
+                case 'parallel':
+                    Req = 1 / (1 / R1 + 1 / R2 + 1 / R3);
+                    break;
+                case 'combination-1':
+                    let R_p1 = 1 / (1 / R2 + 1 / R3); // R2 || R3
+                    Req = R1 + R_p1;
+                    break;
+                case 'combination-2':
+                    let R_p2 = 1 / (1 / R1 + 1 / R2); // R1 || R2
+                    Req = R3 + R_p2;
+                    break;
+                default:
+                    Req = 0;
+            }
+            return parseFloat(Req.toFixed(3));
+        }
+
+        function generateRandomResistance(min = 10, max = 100) {
+            return parseFloat((Math.random() * (max - min) + min).toFixed(1));
+        }
+
+        // --- Core Game Logic ---
+
+        function setupNewCircuit() {
+            // 1. Reset state and UI
+            isMeasured = false;
+            document.getElementById('ItotalDisplay').textContent = '-- A';
+            document.getElementById('feedbackArea').textContent = '';
+            document.getElementById('feedbackArea').className = 'p-4 rounded-lg text-lg font-semibold result-box border border-transparent';
+            document.getElementById('solutionArea').classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50');
+            tutorHintBtn.disabled = true;
+            tutorHintBtn.classList.add('disabled:bg-gray-400');
+            document.getElementById('tutorOutput').innerHTML = '<p class="text-sm italic text-teal-800">The tutor is ready. Measure the current first to activate the hint button!</p>';
+            
+            // Clear inputs
+            document.getElementById('R1Guess').value = '';
+            document.getElementById('R2Guess').value = '';
+            document.getElementById('R3Guess').value = '';
+            document.getElementById('circuitType').value = '';
+
+            // 2. Generate random V_source (10 V to 30 V)
+            V_source = parseFloat((Math.random() * (30 - 10) + 10).toFixed(1));
+
+            // 3. Generate random R values (10 Ohm to 100 Ohm)
+            R_actual = {
+                R1: generateRandomResistance(),
+                R2: generateRandomResistance(),
+                R3: generateRandomResistance()
+            };
+
+            // 4. Randomly select circuit type
+            const types = ['series', 'parallel', 'combination-1', 'combination-2'];
+            circuitType = types[Math.floor(Math.random() * types.length)];
+
+            // 5. Calculate R_eq and I_total
+            R_eq_actual = calculateEquivalentResistance(R_actual.R1, R_actual.R2, R_actual.R3, circuitType);
+
+            // Ohm's Law: I = V / R
+            I_total_actual = V_source / R_eq_actual;
+
+            // 6. Update UI
+            document.getElementById('VsourceDisplay').textContent = `${V_source} V`;
+        }
+
+        function handleMeasureCurrent() {
+            if (isMeasured) {
+                document.getElementById('feedbackArea').textContent = 'The total current has already been measured.';
+                document.getElementById('feedbackArea').className = 'p-4 rounded-lg text-lg font-semibold result-box bg-blue-100 text-blue-800 border-blue-500';
+                return;
+            }
+
+            // Display the measured current, rounded to 4 decimal places
+            document.getElementById('ItotalDisplay').textContent = `${I_total_actual.toFixed(4)} A`;
+            isMeasured = true;
+            tutorHintBtn.disabled = false;
+            tutorHintBtn.classList.remove('disabled:bg-gray-400');
+
+
+            // Feedback to the student
+            document.getElementById('feedbackArea').textContent = `Total current measured: ${I_total_actual.toFixed(4)} A. Now, calculate the Equivalent Resistance ($R_{eq} = V/I$) and try to match it!`;
+            document.getElementById('feedbackArea').className = 'p-4 rounded-lg text-lg font-semibold result-box bg-green-100 text-green-800 border-green-500';
+        }
+
+        function handleSubmit() {
+            if (!isMeasured) {
+                document.getElementById('feedbackArea').textContent = 'Please measure the total current first.';
+                document.getElementById('feedbackArea').className = 'p-4 rounded-lg text-lg font-semibold result-box bg-red-100 text-red-800 border-red-500';
+                return;
+            }
+
+            const guessType = document.getElementById('circuitType').value;
+            const guessR1 = parseFloat(document.getElementById('R1Guess').value);
+            const guessR2 = parseFloat(document.getElementById('R2Guess').value);
+            const guessR3 = parseFloat(document.getElementById('R3Guess').value);
+
+            if (!guessType || isNaN(guessR1) || isNaN(guessR2) || isNaN(guessR3)) {
+                document.getElementById('feedbackArea').textContent = 'Please ensure you have selected a circuit type and entered valid numbers for all three resistors.';
+                document.getElementById('feedbackArea').className = 'p-4 rounded-lg text-lg font-semibold result-box bg-red-100 text-red-800 border-red-500';
+                return;
+            }
+
+            // 1. Calculate R_eq from student's hypothesis
+            const R_eq_guess = calculateEquivalentResistance(guessR1, guessR2, guessR3, guessType);
+
+            // 2. Check for R_eq match (using a 1% tolerance)
+            const tolerance = 0.01; // 1% tolerance
+            const minAllowedReq = R_eq_actual * (1 - tolerance);
+            const maxAllowedReq = R_eq_actual * (1 + tolerance);
+
+            let isReqMatch = (R_eq_guess >= minAllowedReq) && (R_eq_guess <= maxAllowedReq);
+            let isExactMatch = false;
+
+            // 3. Check for exact match (Type and R values)
+            if (isReqMatch && guessType === circuitType) {
+                const rTolerance = 0.1;
+                const r1Match = Math.abs(guessR1 - R_actual.R1) < rTolerance;
+                const r2Match = Math.abs(guessR2 - R_actual.R2) < rTolerance;
+                const r3Match = Math.abs(guessR3 - R_actual.R3) < rTolerance;
+                
+                if (r1Match && r2Match && r3Match) {
+                    isExactMatch = true;
+                }
+            }
+
+            const feedbackArea = document.getElementById('feedbackArea');
+            const solutionArea = document.getElementById('solutionArea');
+            const solutionText = document.getElementById('solutionText');
+            
+            // Format R_eq for display (2 decimal places)
+            const R_eq_actual_display = R_eq_actual.toFixed(2);
+            const R_eq_guess_display = R_eq_guess.toFixed(2);
+
+            if (isExactMatch) {
+                // Perfect Match
+                feedbackArea.textContent = '🥳 Success! You correctly identified the circuit configuration and all resistor values! You solved the mystery!';
+                feedbackArea.className = 'p-4 rounded-lg text-lg font-semibold result-box bg-green-200 text-green-900 border-green-600';
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50');
+                tutorHintBtn.disabled = true;
+            } else if (isReqMatch) {
+                // R_eq Match, but not exact R or Type
+                feedbackArea.textContent = `✅ Equivalent Resistance Match! Your $R_{eq}$ (${R_eq_guess_display} $\Omega$) is close to the actual $R_{eq}$ (${R_eq_actual_display} $\Omega$). You correctly calculated the right $R_{eq}$!`;
+                feedbackArea.className = 'p-4 rounded-lg text-lg font-semibold result-box bg-lime-100 text-lime-800 border-lime-500';
+                
+                solutionArea.classList.remove('hidden');
+                solutionText.innerHTML = `
+                    <p class="font-bold">Actual Equivalent Resistance ($R_{eq}$): ${R_eq_actual_display} $\Omega$</p>
+                    <p class="font-bold">Your Calculated $R_{eq}$: ${R_eq_guess_display} $\Omega$</p>
+                    <p>However, your guess for the configuration (${guessType}) or the individual R values is incorrect. Keep trying!</p>
+                    <button onclick="window.showActualSolution()" class="mt-3 bg-yellow-600 hover:bg-yellow-700 text-white p-2 rounded-lg text-sm font-semibold btn-primary">
+                        Reveal Final Solution
+                    </button>
+                `;
+
+            } else {
+                // R_eq Mismatch
+                feedbackArea.textContent = `❌ Equivalent Resistance Mismatch. Your calculated $R_{eq}$ (${R_eq_guess_display} $\Omega$) is NOT close to the actual $R_{eq}$ (${R_eq_actual_display} $\Omega$). Double-check your formulas for ${guessType}!`;
+                feedbackArea.className = 'p-4 rounded-lg text-lg font-semibold result-box bg-red-100 text-red-800 border-red-500';
+            }
+        }
+
+        // Global function to reveal the actual circuit details
+        window.showActualSolution = function() {
+            const typeMap = {
+                'series': 'Series ($R_{eq} = R_1 + R_2 + R_3$)',
+                'parallel': 'Parallel ($1/R_{eq} = 1/R_1 + 1/R_2 + 1/R_3$)',
+                'combination-1': 'Combination 1 ($R_1$ in series with $R_2$ || $R_3$)',
+                'combination-2': 'Combination 2 ($R_1$ || $R_2$ in series with $R_3$)'
+            };
+
+            const solutionArea = document.getElementById('solutionArea');
+            const solutionText = document.getElementById('solutionText');
+
+            solutionArea.classList.remove('hidden');
+            solutionArea.classList.remove('bg-yellow-100');
+            solutionArea.classList.add('bg-gray-200');
+
+            solutionText.innerHTML = `
+                <p class="font-bold text-gray-900">Actual Configuration: ${typeMap[circuitType]}</p>
+                <p class="font-bold text-gray-900">Actual Resistor Values:</p>
+                <ul class="list-disc list-inside ml-4 mt-1">
+                    <li>$R_1$: ${R_actual.R1} $\Omega$</li>
+                    <li>$R_2$: ${R_actual.R2} $\Omega$</li>
+                    <li>$R_3$: ${R_actual.R3} $\Omega$</li>
+                </ul>
+                <p class="mt-2 text-sm text-gray-700">Actual $R_{eq}$: ${R_eq_actual.toFixed(2)} $\Omega$. $I_{total}$: ${I_total_actual.toFixed(4)} A.</p>
+            `;
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50');
+            tutorHintBtn.disabled = true;
+        }
+
+        // --- Gemini AI Tutor Function ---
+
+        async function fetchWithBackoff(url, payload, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        return await response.json();
+                    } else if (response.status === 429 && i < retries - 1) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    } else {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        async function handleAITutorClick() {
+            if (!isMeasured) {
+                document.getElementById('tutorOutput').innerHTML = '<p class="text-red-600 font-semibold">Please measure the total current first to get started on your calculations!</p>';
+                return;
+            }
+
+            if (!apiKey) {
+                document.getElementById('tutorOutput').innerHTML = '<p class="text-red-600 font-semibold">API Key Error: The Physics Tutor requires a configured Gemini API Key to function. This file is missing the key.</p>';
+                return;
+            }
+
+            const tutorOutput = document.getElementById('tutorOutput');
+            const initialReq = V_source / I_total_actual;
+            const initialReqDisplay = initialReq.toFixed(2);
+            
+            // Show loading state
+            tutorOutput.innerHTML = '<div class="flex items-center text-teal-800"><div class="loading-animation mr-3"></div> Thinking... Generating personalized hint.</div>';
+            tutorHintBtn.disabled = true;
+
+            const systemPrompt = `You are a friendly and knowledgeable AP Physics 2 tutor. Your task is to provide conceptual guidance and relevant formulas for solving a circuit problem. You MUST NOT reveal the actual circuit type (series, parallel, or combination) or the individual resistor values ($R_1, R_2, R_3$). Use LaTeX for physics formulas.`;
+
+            const userQuery = `The student has determined the Equivalent Resistance ($R_{eq}$) for the mystery circuit is approximately ${initialReqDisplay} $\\Omega$. The circuit contains three unknown resistors, all between $10\\ \\Omega$ and $100\\ \\Omega$. Provide a conceptual hint or remind the student of the key formulas for calculating equivalent resistance in series and parallel circuits, and suggest how to approach solving for the individual unknown resistors.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                const result = await fetchWithBackoff(API_URL + apiKey, payload);
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "Error: Could not retrieve a hint.";
+                
+                tutorOutput.innerHTML = `
+                    <p class="font-bold text-teal-900 mb-2">Tutor's Advice:</p>
+                    <p>${text}</p>
+                `;
+
+            } catch (error) {
+                console.error("Gemini API error:", error);
+                tutorOutput.innerHTML = '<p class="text-red-600 font-semibold">Sorry, the Physics Tutor is currently unavailable. Check your network or try again later. (Error logged to console).</p>';
+            } finally {
+                if (!submitBtn.disabled) {
+                    tutorHintBtn.disabled = false;
+                }
+            }
+        }
+
+
+        // --- Event Listeners and Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            measureCurrentBtn.addEventListener('click', handleMeasureCurrent);
+            submitBtn.addEventListener('click', handleSubmit);
+            resetCircuitBtn.addEventListener('click', setupNewCircuit);
+            tutorHintBtn.addEventListener('click', handleAITutorClick);
+            
+            // Initial setup
+            setupNewCircuit();
+        });
+    </script>
+</body>
+</html>
